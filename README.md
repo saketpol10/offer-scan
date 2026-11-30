@@ -9,7 +9,7 @@ AI-powered job offer analyzer. Paste any offer letter or employment contract and
 ## Features
 
 - Paste offer letter text or upload a PDF / TXT file
-- AI analysis powered by Llama 3.3 70B via Groq
+- AI analysis powered by GPT-OSS 120B via Groq
 - Flags clauses by severity: High / Medium / Low
 - Plain-English explanations + what you can negotiate
 - Lists safe/standard clauses too
@@ -32,7 +32,7 @@ AI-powered job offer analyzer. Paste any offer letter or employment contract and
 ## Stack
 
 - **Framework:** Next.js 16 (App Router)
-- **AI:** Groq API — `llama-3.3-70b-versatile`
+- **AI:** Groq API — `openai/gpt-oss-120b`
 - **Rate limiting:** Upstash Redis
 - **Styling:** Tailwind CSS
 - **PDF parsing:** pdf-parse
@@ -72,19 +72,18 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Changing the AI model
 
-Open `app/api/analyze/route.ts` and edit the `MODEL` constant:
+Set the `GROQ_MODEL` environment variable (in `.env.local` locally, or in your Vercel project settings). If unset, it defaults to `openai/gpt-oss-120b`:
 
-```ts
-const MODEL = "llama-3.3-70b-versatile"; // change this
 ```
-
-Available Groq models:
+GROQ_MODEL=openai/gpt-oss-20b
+```
 
 | Model | Speed | Best for |
 |---|---|---|
-| `llama-3.3-70b-versatile` | Medium | Best quality (default) |
-| `llama3-8b-8192` | Very fast | Quick checks |
-| `mixtral-8x7b-32768` | Fast | Long contracts |
+| `openai/gpt-oss-120b` | Medium | Best quality (default) |
+| `openai/gpt-oss-20b` | Fast | Quick checks |
+
+Groq retires models periodically; see [console.groq.com/docs/models](https://console.groq.com/docs/models) for the current list.
 
 ## Infrastructure (Terraform)
 

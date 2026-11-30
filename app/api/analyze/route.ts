@@ -15,7 +15,7 @@ function getClient() {
   return new Groq({ apiKey: process.env.GROQ_API_KEY });
 }
 
-const MODEL = "llama-3.3-70b-versatile";
+const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 const SYSTEM_PROMPT = `You are an employment contract analyst. Your job is to read job offer letters and employment contracts and identify clauses that could harm the employee — whether they are in tech, design, marketing, sales, finance, healthcare, or any other field.
 
@@ -59,9 +59,17 @@ export async function POST(req: NextRequest) {
         ?? req.headers.get("x-real-ip")
         ?? "anonymous";
 
-      const { success, limit, remaining, reset } = await ratelimit.limit(ip);
+      // Fail open: if Redis is unreachable, serve the request rather than take the whole site down.
+      let rl: Awaited<ReturnType<typeof ratelimit.limit>> | null = null;
+      try {
+        rl = await ratelimit.limit(ip);
+      } catch (err) {
+        console.error("Rate limiter unavailable, allowing request:", (err as Error).message);
+        span.setAttribute("rate_limit.unavailable", true);
+      }
 
-      if (!success) {
+      if (rl && !rl.success) {
+        const { limit, remaining, reset } = rl;
         const resetIn = Math.ceil((reset - Date.now()) / 1000 / 60);
         span.setAttribute("rate_limited", true);
         span.end();
@@ -78,7 +86,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      span.setAttribute("rate_limit.remaining", remaining);
+      if (rl) span.setAttribute("rate_limit.remaining", rl.remaining);
 
       const { text } = await req.json();
 
@@ -108,7 +116,9 @@ export async function POST(req: NextRequest) {
 
       const response = await getClient().chat.completions.create({
         model: MODEL,
-        max_tokens: 4096,
+        max_tokens: 8192, // reasoning models spend part of this budget thinking
+        reasoning_effort: "low",
+        response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           {
