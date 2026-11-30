@@ -79,25 +79,12 @@ export default function Home() {
           of non-competes, IP grabs, equity traps, arbitration clauses, and anything else
           that could cost you later.
         </p>
-        <div className="flex items-center justify-center gap-6 text-sm text-gray-500 mb-16">
+        <div className="flex items-center justify-center gap-6 text-sm text-gray-500 mb-20">
           <span className="flex items-center gap-1.5"><span className="text-green-400">✓</span> No signup required</span>
           <span className="flex items-center gap-1.5"><span className="text-green-400">✓</span> Never stored</span>
           <span className="flex items-center gap-1.5"><span className="text-green-400">✓</span> Results in &lt;15 seconds</span>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto mb-20">
-          {[
-            { value: "10K+", label: "Offers analyzed" },
-            { value: "47K+", label: "Risky clauses caught" },
-            { value: "Free", label: "No credit card" },
-          ].map((s) => (
-            <div key={s.label} className="bg-white/[0.03] border border-white/10 rounded-2xl p-4">
-              <div className="text-2xl font-bold text-white">{s.value}</div>
-              <div className="text-gray-500 text-xs mt-1">{s.label}</div>
-            </div>
-          ))}
-        </div>
       </section>
 
       {/* Analyzer */}
