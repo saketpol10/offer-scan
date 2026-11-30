@@ -47,19 +47,5 @@ resource "vercel_project_environment_variable" "otel_headers" {
   sensitive  = true
 }
 
-resource "vercel_project_environment_variable" "upstash_url" {
-  project_id = vercel_project.offer_scan.id
-  team_id    = var.vercel_team_id
-  key        = "UPSTASH_REDIS_REST_URL"
-  value      = var.upstash_redis_rest_url
-  target     = ["production", "preview"]
-}
-
-resource "vercel_project_environment_variable" "upstash_token" {
-  project_id = vercel_project.offer_scan.id
-  team_id    = var.vercel_team_id
-  key        = "UPSTASH_REDIS_REST_TOKEN"
-  value      = var.upstash_redis_rest_token
-  target     = ["production", "preview"]
-  sensitive  = true
-}
+# Redis (rate limiting) is provisioned through the Vercel Marketplace Upstash
+# integration, which manages the KV_REST_API_* variables itself.

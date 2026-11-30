@@ -58,9 +58,11 @@ npm install
 
 ```
 GROQ_API_KEY=              # console.groq.com — free
-UPSTASH_REDIS_REST_URL=    # console.upstash.com — free
-UPSTASH_REDIS_REST_TOKEN=
+KV_REST_API_URL=           # Upstash Redis REST URL (UPSTASH_REDIS_REST_URL also works)
+KV_REST_API_TOKEN=         # Upstash Redis REST token (UPSTASH_REDIS_REST_TOKEN also works)
 ```
+
+If the Redis variables are missing or Redis is unreachable, the app still works; rate limiting is simply skipped.
 
 4. Start the dev server
 
@@ -87,7 +89,7 @@ Groq retires models periodically; see [console.groq.com/docs/models](https://con
 
 ## Infrastructure (Terraform)
 
-Vercel project and environment variables are managed as code. See `terraform/terraform.tfvars.example` for required variables.
+The Vercel project and its non-Redis environment variables are managed as code (the Redis variables are owned by the Marketplace integration). See `terraform/terraform.tfvars.example` for required variables.
 
 ```bash
 cd terraform
@@ -105,7 +107,11 @@ vercel login
 vercel --prod
 ```
 
-Add the three env vars (`GROQ_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) in your Vercel project under **Settings → Environment Variables**.
+Add `GROQ_API_KEY` in your Vercel project under **Settings → Environment Variables**, then provision Redis for rate limiting through the Vercel Marketplace, which sets the `KV_REST_API_*` variables automatically:
+
+```bash
+vercel integration add upstash/upstash-kv --billing-plan free
+```
 
 ## Disclaimer
 
